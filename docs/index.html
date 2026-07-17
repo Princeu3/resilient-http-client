@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>resilient-http-client — TypeScript HTTP client with retries, backoff &amp; circuit breaker</title>
+  <meta name="description" content="Resilient TypeScript HTTP client with timeouts, jittered exponential backoff, and a circuit breaker for fault-tolerant outbound API requests in Node.js. Zero runtime dependencies." />
+  <meta name="keywords" content="circuit breaker, http client, fetch, retry, exponential backoff, resilience, timeout, typescript, nodejs, fault tolerance, jitter, backoff, api client, https" />
+  <meta name="author" content="Prince Upadhyay" />
+  <link rel="canonical" href="https://princeu3.github.io/resilient-http-client/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="resilient-http-client — resilient TypeScript HTTP client" />
+  <meta property="og:description" content="Timeouts, jittered exponential backoff, and a circuit breaker for fault-tolerant outbound API requests in Node.js. Zero runtime dependencies, wraps native fetch." />
+  <meta property="og:url" content="https://princeu3.github.io/resilient-http-client/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="resilient-http-client" />
+  <meta name="twitter:description" content="Resilient TypeScript HTTP client: timeouts, jittered exponential backoff, and a circuit breaker for fault-tolerant Node.js API calls." />
+  <style>
+    :root { color-scheme: light dark; --fg: #1a1a1a; --muted: #555; --bg: #ffffff; --accent: #2563eb; --code-bg: #f4f4f5; --border: #e4e4e7; }
+    @media (prefers-color-scheme: dark) { :root { --fg: #e6e6e6; --muted: #a1a1aa; --bg: #0d0d10; --accent: #60a5fa; --code-bg: #18181b; --border: #27272a; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--fg); background: var(--bg); }
+    main { max-width: 760px; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+    h1 { font-size: 2.1rem; margin: 0 0 .4rem; letter-spacing: -0.02em; }
+    .tagline { font-size: 1.2rem; color: var(--muted); margin: 0 0 1.5rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 2rem; }
+    .badge { font-size: .8rem; padding: .2rem .6rem; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); text-decoration: none; }
+    h2 { font-size: 1.25rem; margin: 2.2rem 0 .6rem; letter-spacing: -0.01em; }
+    p { margin: .6rem 0; }
+    ul { padding-left: 1.2rem; }
+    li { margin: .3rem 0; }
+    a { color: var(--accent); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg); padding: .1rem .35rem; border-radius: 4px; font-size: .9em; }
+    pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; overflow-x: auto; }
+    pre code { background: none; padding: 0; }
+    footer { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>resilient-http-client</h1>
+    <p class="tagline">A resilient TypeScript / Node.js HTTP client with timeouts, jittered exponential backoff, and a circuit breaker.</p>
+    <div class="badges">
+      <a class="badge" href="https://github.com/Princeu3/resilient-http-client">GitHub repo</a>
+      <a class="badge" href="https://github.com/Princeu3/resilient-http-client/actions/workflows/ci.yml">CI</a>
+      <span class="badge">MIT License</span>
+      <span class="badge">Zero dependencies</span>
+    </div>
+
+    <p>
+      <strong>resilient-http-client</strong> is a tiny, zero-runtime-dependency wrapper around the native
+      <code>fetch</code> that makes outbound API calls fault-tolerant. Each attempt is bounded by an
+      <code>AbortController</code> timeout; retryable failures (<code>429/500/502/503/504</code> or network errors) are
+      retried with jittered exponential backoff; and a circuit breaker fast-fails with
+      <code>CircuitOpenError</code> once an upstream is clearly down — so your service degrades gracefully instead of
+      hammering a dead dependency.
+    </p>
+
+    <h2>Why</h2>
+    <ul>
+      <li><strong>Per-attempt timeouts</strong> so a hung socket can't block forever.</li>
+      <li><strong>Jittered exponential backoff</strong> to avoid retry storms and thundering herds.</li>
+      <li><strong>Circuit breaker</strong> that opens after N consecutive failures and cools down before retrying.</li>
+      <li><strong>HTTPS enforced</strong> — plain <code>http://</code> is rejected except for opt-in loopback hosts.</li>
+      <li><strong>Zero dependencies</strong> — just the platform <code>fetch</code>, on Node.js 20+.</li>
+    </ul>
+
+    <h2>Install</h2>
+    <pre><code>npm i github:Princeu3/resilient-http-client</code></pre>
+    <p>npm package coming soon.</p>
+
+    <h2>Quick start</h2>
+    <pre><code>import { ResilientHttpClient, CircuitOpenError } from "resilient-http-client";
+
+const client = new ResilientHttpClient({
+  baseTimeout: 5_000,
+  maxRetries: 3,
+  circuitBreakerThreshold: 5,
+});
+
+try {
+  const res = await client.request("https://api.example.com/v1/things", {
+    method: "POST",
+    body: JSON.stringify({ hello: "world" }),
+    idempotencyKey: "abc-123",
+  });
+  console.log(await res.json());
+} catch (err) {
+  if (err instanceof CircuitOpenError) {
+    console.warn("Upstream down, circuit open until", new Date(err.resetAt).toISOString());
+  } else {
+    throw err;
+  }
+}</code></pre>
+
+    <h2>Attribution</h2>
+    <p>
+      Extracted and refactored by <a href="https://github.com/Princeu3">Prince Upadhyay</a> from the MIT-licensed
+      <a href="https://github.com/Conway-Research/automaton">Conway-Research/automaton</a> project into a standalone,
+      dependency-free library.
+    </p>
+
+    <footer>
+      <p><a href="https://github.com/Princeu3/resilient-http-client">github.com/Princeu3/resilient-http-client</a> · MIT License · Keywords: circuit breaker, http client, fetch, retry, exponential backoff, resilience, timeout, typescript, nodejs, fault tolerance, jitter, backoff, api client, https</p>
+    </footer>
+  </main>
+</body>
+</html>

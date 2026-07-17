@@ -1,0 +1,58 @@
+{
+  "name": "resilient-http-client",
+  "version": "0.1.0",
+  "description": "Resilient TypeScript HTTP client with timeouts, jittered exponential backoff, and a circuit breaker for fault-tolerant outbound API requests in Node.js.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc -p tsconfig.test.json && node --test dist-test",
+    "prepare": "tsc"
+  },
+  "keywords": [
+    "circuit-breaker",
+    "http-client",
+    "fetch",
+    "retry",
+    "exponential-backoff",
+    "resilience",
+    "timeout",
+    "typescript",
+    "nodejs",
+    "fault-tolerance",
+    "jitter",
+    "backoff",
+    "api-client",
+    "https"
+  ],
+  "author": "Prince Upadhyay <prince.upadhyay@boasafraag.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Princeu3/resilient-http-client.git"
+  },
+  "homepage": "https://princeu3.github.io/resilient-http-client/",
+  "bugs": {
+    "url": "https://github.com/Princeu3/resilient-http-client/issues"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "^5.9.0"
+  }
+}
